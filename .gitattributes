@@ -1,0 +1,6 @@
+/tests export-ignore
+/scripts export-ignore
+/phpunit.xml export-ignore
+/phpstan.neon export-ignore
+/phpcs.xml export-ignore
+/.github export-ignore

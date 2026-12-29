@@ -1,0 +1,9 @@
+parameters:
+    level: max
+    paths:
+        - src
+        - examples
+        - scripts
+    # The upload handler is a Laravel controller; Laravel is not a dependency of this package.
+    excludePaths:
+        - examples/upload-handler.php

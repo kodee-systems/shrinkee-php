@@ -1,0 +1,39 @@
+name: Publish
+
+# Runs only by hand. Nothing here runs on a push or a tag. Check the version and the changelog first.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type the version you are publishing (it must match the package version)
+        required: true
+
+permissions:
+  contents: write
+
+# Packagist reads the repository: a version is a git tag. This checks the package and creates the tag.
+# Add the repository on packagist.org once (Submit), with its GitHub hook, and every tag appears there.
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: "8.4"
+          tools: composer
+      - run: composer validate --strict
+      - run: composer install --no-interaction
+      - run: composer test
+      - name: Lint
+        run: vendor/bin/phpstan analyse --no-progress && vendor/bin/phpcs
+      - name: The version matches
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: grep -qF "const VERSION = '$CONFIRM';" src/ShrinkeeClient.php
+      - name: Tag
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          git tag "v$CONFIRM"
+          git push origin "v$CONFIRM"
